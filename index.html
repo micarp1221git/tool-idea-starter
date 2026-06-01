@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ツールを考えるツール</title>
+    <style>
+      :root {
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --soft: #f8faf9;
+        --line: #d8dfdc;
+        --text: #202833;
+        --muted: #64727d;
+        --accent: #176f62;
+        --accent-dark: #10564c;
+        --accent-soft: #e7f2ef;
+        --warm: #8a5b13;
+        --warm-bg: #fff7e6;
+        --shadow: 0 14px 38px rgba(32, 40, 51, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        background: var(--bg);
+        font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      .app {
+        width: min(1160px, calc(100% - 32px));
+        margin: 28px auto 44px;
+      }
+
+      header {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .label {
+        color: var(--accent-dark);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.75rem, 3vw, 2.5rem);
+        line-height: 1.25;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        max-width: 880px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .flow-step,
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .flow-step {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 12px;
+      }
+
+      .num {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        color: #ffffff;
+        background: var(--accent);
+        font-weight: 800;
+      }
+
+      .flow-step strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 0.92rem;
+      }
+
+      .flow-step span {
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.55;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 0.92fr) minmax(440px, 1.2fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel-head {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-head h2 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .panel-body {
+        display: grid;
+        gap: 16px;
+        padding: 18px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field label {
+        font-weight: 800;
+        font-size: 0.92rem;
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.86rem;
+        line-height: 1.55;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        color: var(--text);
+        background: var(--soft);
+      }
+
+      input,
+      select {
+        min-height: 44px;
+        padding: 0 12px;
+      }
+
+      textarea {
+        min-height: 104px;
+        resize: vertical;
+        padding: 12px;
+        line-height: 1.6;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: 3px solid rgba(23, 111, 98, 0.16);
+        border-color: var(--accent);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .button {
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 0 14px;
+        color: var(--text);
+        background: #ffffff;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .button:hover {
+        border-color: var(--accent);
+        color: var(--accent-dark);
+      }
+
+      .button.primary {
+        border-color: var(--accent);
+        color: #ffffff;
+        background: var(--accent);
+      }
+
+      .button.primary:hover {
+        background: var(--accent-dark);
+      }
+
+      .status {
+        min-height: 22px;
+        color: var(--accent-dark);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .card-preview {
+        display: grid;
+        gap: 14px;
+      }
+
+      .summary {
+        display: grid;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px;
+        background: var(--soft);
+      }
+
+      .summary-row {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 10px;
+        line-height: 1.6;
+      }
+
+      .summary-row strong {
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+
+      .note {
+        border: 1px solid #efd8a7;
+        border-radius: 7px;
+        padding: 12px;
+        color: var(--warm);
+        background: var(--warm-bg);
+        line-height: 1.65;
+      }
+
+      pre {
+        margin: 0;
+        min-height: 300px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px;
+        background: var(--soft);
+        font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+        line-height: 1.75;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          width: min(100% - 22px, 720px);
+          margin-top: 18px;
+        }
+
+        .flow,
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .summary-row {
+          grid-template-columns: 1fr;
+          gap: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <div class="label">TOOL IDEA STARTER</div>
+        <h1>ツールを考えるツール</h1>
+        <p class="lead">
+          何を作ればいいか決まっていない状態から、Codexで相談を始めるためのカードを作ります。このページで状況を少しだけ整理して、続きはCodexチャットで一緒に考えます。
+        </p>
+        <div class="flow" aria-label="使い方">
+          <div class="flow-step">
+            <div class="num">1</div>
+            <div><strong>状況を書く</strong><span>場面、面倒、好みを短く整理します。</span></div>
+          </div>
+          <div class="flow-step">
+            <div class="num">2</div>
+            <div><strong>相談カードを作る</strong><span>Codexに渡す文章が右側にできます。</span></div>
+          </div>
+          <div class="flow-step">
+            <div class="num">3</div>
+            <div><strong>Codexで相談する</strong><span>新しいスレッドに貼って、ツール案を一緒に決めます。</span></div>
+          </div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="panel" aria-labelledby="input-title">
+          <div class="panel-head">
+            <h2 id="input-title">相談の材料</h2>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="scene">どの場面で使うものがほしいですか</label>
+              <select id="scene"></select>
+            </div>
+
+            <div class="field">
+              <label for="friction">最近、どんな面倒が近いですか</label>
+              <select id="friction"></select>
+            </div>
+
+            <div class="field">
+              <label for="style">作るなら、どんな感じがよさそうですか</label>
+              <select id="style"></select>
+            </div>
+
+            <div class="field">
+              <label for="wish">これができたら、何がラクになりそうですか</label>
+              <textarea id="wish" placeholder="例：毎回同じメールを考えなくてよくなる、スクショを探す時間が減る、月末の確認漏れが減る、など"></textarea>
+              <p class="hint">思いつく範囲で大丈夫です。空欄でも相談カードは作れます。</p>
+            </div>
+
+            <div class="actions">
+              <button class="button primary" id="copyButton" type="button">相談カードをコピー</button>
+              <button class="button" id="resetButton" type="button">リセット</button>
+            </div>
+            <div class="status" id="status" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="result-title">
+          <div class="panel-head">
+            <h2 id="result-title">Codexに貼る相談カード</h2>
+          </div>
+          <div class="panel-body card-preview">
+            <div class="summary" aria-label="入力内容のまとめ">
+              <div class="summary-row"><strong>場面</strong><span id="sceneSummary"></span></div>
+              <div class="summary-row"><strong>面倒</strong><span id="frictionSummary"></span></div>
+              <div class="summary-row"><strong>好み</strong><span id="styleSummary"></span></div>
+              <div class="summary-row"><strong>ラクにしたいこと</strong><span id="wishSummary"></span></div>
+            </div>
+            <div class="note">
+              コピーしたら、Codexアプリの新しいスレッドに貼ってください。Codexが質問しながら、作れそうなツール案を一緒に絞ります。
+            </div>
+            <pre id="cardText"></pre>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const scenes = [
+        "仕事や事務作業",
+        "家のこと・生活",
+        "文章・発信",
+        "学習・調べもの",
+        "写真・ファイル整理",
+        "お金・数字・記録",
+        "まだ決まっていない"
+      ];
+
+      const frictions = [
+        "毎回同じことをしている",
+        "探す・思い出すのに時間がかかる",
+        "書く・整えるのが面倒",
+        "比較や判断に迷う",
+        "抜け漏れが不安",
+        "記録が続かない",
+        "まだ言葉にできない"
+      ];
+
+      const styles = [
+        "チェックリストみたいに進めたい",
+        "入力したら文章や表にしたい",
+        "一覧から選んでコピーしたい",
+        "メモやカードを整理したい",
+        "数字やグラフで見たい",
+        "まずは小さく試したい",
+        "まだわからない"
+      ];
+
+      const sceneSelect = document.querySelector("#scene");
+      const frictionSelect = document.querySelector("#friction");
+      const styleSelect = document.querySelector("#style");
+      const wishInput = document.querySelector("#wish");
+      const status = document.querySelector("#status");
+      const cardText = document.querySelector("#cardText");
+
+      const summaries = {
+        scene: document.querySelector("#sceneSummary"),
+        friction: document.querySelector("#frictionSummary"),
+        style: document.querySelector("#styleSummary"),
+        wish: document.querySelector("#wishSummary")
+      };
+
+      function fillSelect(select, items) {
+        select.innerHTML = items.map((item, index) => `<option value="${item}">${index + 1}. ${item}</option>`).join("");
+      }
+
+      function valueOrFallback(value, fallback) {
+        return value.trim() || fallback;
+      }
+
+      function buildCard() {
+        const wish = valueOrFallback(wishInput.value, "まだ具体的にはまとまっていません。必要なら質問しながら引き出してください。");
+
+        return `私は、Codexで自分用の小さなツールを作ってみたいです。
+でも、何を作ればいいかはまだ決まっていません。
+
+今の状況はこうです。
+
+場面：
+${sceneSelect.value}
+
+最近の面倒：
+${frictionSelect.value}
+
+作るなら近そうな形：
+${styleSelect.value}
+
+これができたらラクになりそうなこと：
+${wish}
+
+この情報をもとに、私に合いそうな自分用ツール案を一緒に見つけてください。
+
+進め方：
+- 最初に質問が必要なら、1つだけ聞いてください
+- いきなり作り始めず、まずツール案を3つ出してください
+- それぞれ「何ができるか」「どんな画面になりそうか」「最初の版で作る機能」を書いてください
+- 私が1つ選んだら、そのツールをCodexで作るための実行文を作ってください
+- 私が「作って」と言ったら、実際に作り始めてください
+
+話し方：
+- 「簡単です」「誰でもできます」とは言わないでください
+- 技術用語が出るときは、一言で意味を添えてください
+- 迷うところは選択肢で示してください
+- 一度に聞く質問は1つだけにしてください
+- 難しすぎる設定、必要以上に大きいツール、外部サービス前提の設計は避けてください
+- APIや外部サービスが必要そうな場合は、今すぐ必要か、後回しにできるか、代わりの進め方があるかを先に説明してください`;
+      }
+
+      function render() {
+        const wish = valueOrFallback(wishInput.value, "未入力");
+
+        summaries.scene.textContent = sceneSelect.value;
+        summaries.friction.textContent = frictionSelect.value;
+        summaries.style.textContent = styleSelect.value;
+        summaries.wish.textContent = wish;
+        cardText.textContent = buildCard();
+      }
+
+      async function copyCard() {
+        try {
+          await navigator.clipboard.writeText(buildCard());
+          status.textContent = "相談カードをコピーしました。Codexの新しいスレッドに貼ってください。";
+        } catch {
+          status.textContent = "コピーできない場合は、右側の相談カードを選択してコピーしてください。";
+        }
+      }
+
+      function reset() {
+        sceneSelect.value = scenes[0];
+        frictionSelect.value = frictions[0];
+        styleSelect.value = styles[0];
+        wishInput.value = "";
+        status.textContent = "";
+        render();
+      }
+
+      fillSelect(sceneSelect, scenes);
+      fillSelect(frictionSelect, frictions);
+      fillSelect(styleSelect, styles);
+
+      for (const input of [sceneSelect, frictionSelect, styleSelect, wishInput]) {
+        input.addEventListener("input", render);
+        input.addEventListener("change", render);
+      }
+
+      document.querySelector("#copyButton").addEventListener("click", copyCard);
+      document.querySelector("#resetButton").addEventListener("click", reset);
+
+      render();
+    </script>
+  </body>
+</html>
